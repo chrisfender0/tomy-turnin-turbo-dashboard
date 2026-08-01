@@ -77,6 +77,12 @@ Built mostly as planned, with one deliberate deviation after the user saw it run
   ~1° of tilt and put the horizon at screen center — see D-008 for why that changed to `14°`,
   putting the vanishing point around 60–65% up the screen instead of the reference photos' 45%.
   Only FOV and camera height (the dip) still animate with `setSpeedFactor(t)`.
+> **Note (session 03, [D-009](../DECISIONS.md#d-009--road-texture-generation-moved-into-srcassetsroadartjs)):**
+> the texture-generation code described below (`createLaneTexture()`, the sky canvas, the color
+> consts) has since moved out of `Road.js` into `src/assets/roadArt.js` + `src/assets/palette.js`,
+> to match the one-module-per-asset-family pattern. `Road.js` now only calls the getters and owns
+> placement/scrolling. The description below is otherwise still accurate.
+
 - The road surface is **one mesh, one draw call**: a single `PlaneGeometry` with a
   `THREE.CanvasTexture` (256×512, up from an initial 64×128 — needed the extra resolution once
   `LANE_LINE_WIDTH` made the lines proportionally thin) baked with the near-black asphalt fill,

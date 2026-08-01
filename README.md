@@ -3,9 +3,11 @@
 A mobile-first three.js remake of the 1983 Tomy Turnin' Turbo Dashboard tabletop driving game.
 Dodge between three lanes as the road rushes toward you and the car keeps picking up speed.
 
-> **Status: in progress.** Vite + three.js scaffold is up, and the road is in: a receding
-> three-lane road with scrolling dashed lane markers, fog, a horizon, and a chase camera. No car or
-> obstacles yet. See [`plan/00-PLAN.md`](plan/00-PLAN.md) for the session-by-session build plan.
+> **Status: in progress.** Vite + three.js scaffold is up, the road is in (a receding three-lane
+> road with scrolling dashed lane markers, fog, a horizon, and a chase camera), and every visual
+> asset — cars, obstacles, critters, effects — is generated procedurally and cached, viewable at
+> `/assets-gallery.html`. Nothing but the road is actually placed in the game scene yet. See
+> [`plan/00-PLAN.md`](plan/00-PLAN.md) for the session-by-session build plan.
 
 ## Running it
 
@@ -41,6 +43,8 @@ DECISIONS.md     Append-only decision log. Outranks every doc in plan/.
 plan/00-PLAN.md  The map: stack, game spec, session list, suggested order.
 plan/NN-*.md     One self-contained Claude Code session each.
 src/             Game source. main.js boots three.js; config.js holds every tunable number.
+src/assets/      Procedurally generated textures/geometry (road, cars, obstacles, critters,
+                 effects) and the shared color palette. Dev preview: /assets-gallery.html.
 ```
 
 ## Working on this

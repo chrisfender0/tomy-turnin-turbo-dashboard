@@ -123,3 +123,25 @@ Format for new entries:
   now stale — read as "the road should fill most of the screen," not a literal percentage). 15 — if
   the D-007 bezel ever ships and eats vertical space of its own, this pitch value should be
   revisited since the two effects would stack.
+
+## D-009 — Road texture generation moved into `src/assets/roadArt.js`
+- **Date:** 2026-08-01
+- **Session:** plan/03-asset-generation.md
+- **Status:** accepted
+- **Was:** Session 02 built the asphalt/lane-marker canvas texture and the sky-gradient canvas
+  texture directly inline inside `Road.js` (`createLaneTexture()` and `_createSky()`), with colors
+  as local consts in that file.
+- **Now:** That texture-generation code moved into `src/assets/roadArt.js`
+  (`getRoadSurfaceTexture()`, `getSkyGradientTexture()`), matching the "one asset module per
+  family, cached getters" pattern used for every other asset family this session. Colors moved out
+  of both files into the new shared `src/assets/palette.js` (`PALETTE.road.*`). `Road.js` now just
+  calls the getters and owns placement/scrolling, not pixel generation.
+- **Why:** Session 03's plan explicitly lists `roadArt.js` — asphalt texture, dashed lane-marker
+  strip, shoulder lines, horizon gradient — as a file this session touches, and calls for "one
+  palette file the whole game recolors from." Leaving the road's texture code inline in `Road.js`
+  would have forked the asset-module pattern the moment a second asset family existed. No visual or
+  behavioral change — verified via pixel sampling of the rendered road (asphalt/sky colors
+  unchanged) after the move.
+- **Ripples:** 02 (its "Implementation notes" describe the texture code living in `Road.js`; that
+  description is now stale — the texture generation lives in `roadArt.js`, `Road.js` only consumes
+  it). 03.

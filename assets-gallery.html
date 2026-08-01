@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Asset Gallery — Tomy Turnin' Turbo Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #111118;
+        font-family: -apple-system, system-ui, sans-serif;
+        color: #eee;
+      }
+      h1 {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0 0 4px;
+      }
+      p.sub {
+        margin: 0 0 24px;
+        color: #888;
+        font-size: 13px;
+      }
+      section {
+        margin-bottom: 32px;
+      }
+      h2 {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #999;
+        margin: 0 0 12px;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: 160px;
+      }
+      .tile canvas,
+      .tile img {
+        width: 160px;
+        height: 130px;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #05050a;
+        display: block;
+      }
+      .tile .swatch {
+        width: 160px;
+        height: 80px;
+        border-radius: 8px;
+        border: 1px solid #333;
+      }
+      .tile .label {
+        font-size: 10px;
+        color: #999;
+        text-align: center;
+        line-height: 1.3;
+        white-space: pre-line;
+      }
+      #timing {
+        font-size: 12px;
+        color: #666;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Asset Gallery</h1>
+    <p class="sub">
+      Every procedurally generated visual from <code>src/assets/</code>. Dev-only — not linked from
+      the game UI.
+    </p>
+
+    <section>
+      <h2>Palette</h2>
+      <div id="palette" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Road</h2>
+      <div id="road" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Cars</h2>
+      <div id="cars" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Obstacles</h2>
+      <div id="obstacles" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Critters</h2>
+      <div id="critters" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Effects</h2>
+      <div id="effects" class="grid"></div>
+    </section>
+
+    <p id="timing"></p>
+
+    <script type="module" src="/src/debug/assetsGallery.js"></script>
+  </body>
+</html>

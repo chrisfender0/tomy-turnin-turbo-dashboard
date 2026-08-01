@@ -3,8 +3,9 @@
 A mobile-first three.js remake of the 1983 Tomy Turnin' Turbo Dashboard tabletop driving game.
 Dodge between three lanes as the road rushes toward you and the car keeps picking up speed.
 
-> **Status: in progress.** Project scaffold is up (Vite + three.js, empty scene). No game yet.
-> See [`plan/00-PLAN.md`](plan/00-PLAN.md) for the session-by-session build plan.
+> **Status: in progress.** Vite + three.js scaffold is up, and the road is in: a receding
+> three-lane road with scrolling dashed lane markers, fog, a horizon, and a chase camera. No car or
+> obstacles yet. See [`plan/00-PLAN.md`](plan/00-PLAN.md) for the session-by-session build plan.
 
 ## Running it
 

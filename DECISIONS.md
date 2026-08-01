@@ -102,3 +102,24 @@ Format for new entries:
 - **Why:** User chose "retro scene, modern menus" over "full dashboard bezel". Vertical space on a
   portrait phone is the scarcest resource in this game and the road needs it.
 - **Ripples:** 03, 11, 15.
+
+## D-008 — Vanishing point sits much higher up the screen than the reference photos
+- **Date:** 2026-08-01
+- **Session:** plan/02-road-and-camera.md
+- **Status:** accepted
+- **Was:** The reference toy photos — and the session 2 plan doc — put the road's vanishing point
+  "roughly 45% up the screen." The first implementation matched that literally (a near-level
+  camera, ~1° of downward tilt), which put the horizon almost exactly at mid-screen.
+- **Now:** Camera pitch is now an explicit config value (`CAMERA_PITCH_DEG = 14`) driving the
+  look-direction directly, instead of a fixed far-away lookAt point. At 14° the vanishing point
+  lands around 60–65% up the screen (~35–40% down from the top), so the road fills most of the
+  vertical frame instead of the top half being flat sky.
+- **Why:** User, after seeing it running: "it doesn't take much screen space on mobile, so the
+  field of view of the game is only in the lower 1/3rd of the entire screen." The 45% figure in the
+  reference photos comes from the original toy's small screen sitting inside a large plastic
+  dashboard bezel that ate the rest of the vertical space; that bezel is deferred (D-007). Without
+  it, matching the photo's proportion literally wastes half a phone screen on empty sky.
+- **Ripples:** 02 (the "45% up the screen" line in its Reference/Coordinate-convention sections is
+  now stale — read as "the road should fill most of the screen," not a literal percentage). 15 — if
+  the D-007 bezel ever ships and eats vertical space of its own, this pitch value should be
+  revisited since the two effects would stack.

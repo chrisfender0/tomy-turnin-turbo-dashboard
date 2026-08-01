@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { CameraRig } from './scene/CameraRig.js';
 import { Road } from './scene/Road.js';
 import { TEST_DRIVE_SPEED } from './config.js';
+import { preloadAssets } from './assets/preload.js';
+
+preloadAssets();
 
 const canvas = document.getElementById('app');
 

@@ -58,10 +58,65 @@ art without playing the game. It is dev-only and must not be linked from the gam
 ## Files touched
 
 `src/assets/roadArt.js`, `carArt.js`, `obstacleArt.js`, `critterArt.js`, `effectsArt.js`,
-`palette.js` (all new), `src/debug/assetsGallery.js` (new), `assets-gallery.html` (new).
+`palette.js`, `preload.js` (all new), `src/debug/assetsGallery.js` (new), `assets-gallery.html`
+(new), `src/scene/Road.js` (texture generation extracted out, see Implementation notes / D-009),
+`src/main.js` (calls `preloadAssets()` before scene setup).
 
 ## Done when
 
 - `/assets-gallery.html` shows every asset, labeled, and they're all legible at small sizes.
 - Zero network requests for assets in the Network tab beyond the JS bundle itself.
 - All textures are generated once at load; no allocation during a run (verify in a profile).
+
+## Implementation notes
+
+Built close to the plan, with one structural addition beyond the file list: `src/assets/preload.js`
+and a call to it from `main.js`, so "pre-generate everything at load" is an actual, testable
+behavior rather than just a convention for future sessions to remember. `main.js` calls
+`preloadAssets()` once before constructing the scene; it just calls every asset module's getter for
+every variant, so the module-level caches are warm before anything is ever placed in the world.
+
+- **Cars are real geometry, not canvas sprites.** `carArt.js` builds one shared body/cabin/wheel
+  `BufferGeometry` set (module-level, built once) and gives each color variant its own
+  `MeshStandardMaterial` with a touch of matching `emissive` for the soft glow rim D-003 asks for.
+  `createCar(variant)` returns `getCarTemplate(variant).clone()` — `Object3D.clone()` copies
+  mesh geometry/material by *reference*, so every spawned car after the first is essentially free.
+  The player variant additionally gets a pair of emissive taillight boxes (`taillights: true`),
+  since the chase camera means the player only ever sees their own car from behind.
+- **Obstacles reuse the car geometry where it makes sense.** `obstacleArt.js`'s crashed-car asset
+  calls `carArt.js`'s exported `buildCarGroup()` directly with a dulled color and a baked-in
+  sideways rotation, rather than duplicating car-building code. Barrier and cone use canvas
+  textures (diagonal hazard stripes; a horizontal stripe positioned using `ConeGeometry`'s
+  base-to-apex UV convention) wrapped on simple `BoxGeometry`/`ConeGeometry`. Boulders are
+  `IcosahedronGeometry` with per-vertex random radial jitter baked in once at generation time (two
+  cached variants, so a run of them doesn't look copy-pasted) — jitter is plain `Math.random()`,
+  not seeded, which is fine since each variant is generated exactly once per page load and cached.
+- **Critters are `THREE.Sprite`s, not geometry.** Pedestrian/cat/dog/cyclist are small, fast-moving,
+  and need to read as a silhouette from any angle, so `critterArt.js` draws each as a flat canvas
+  shape and wraps it in a `SpriteMaterial` — sprites always face the camera, which is exactly what
+  a small distant hazard needs. Cat and dog intentionally share one color
+  (`PALETTE.critters.animal`) and differ only in ear shape/silhouette, per the plan's "distinct in
+  shape" instruction rather than distinct in color.
+- **Effects are additive-blended sprites.** `effectsArt.js`'s speed streak / crash flash / near-miss
+  spark textures are drawn on transparent canvases and their cached `SpriteMaterial`s use
+  `THREE.AdditiveBlending` + `depthWrite: false`, so they'll layer as bright highlights over
+  whatever obstacle/road pixels are behind them once sessions 08/09 actually spawn them.
+- **Road texture generation moved out of `Road.js`** into the new `roadArt.js`, and its colors (plus
+  every other family's) moved into the new `palette.js` — see [D-009](../DECISIONS.md#d-009--road-texture-generation-moved-into-srcassetsroadartjs).
+  This was the only change to already-shipped code from a prior session.
+- **Gallery rendering gotcha:** the dev-preview environment's browser tab runs with
+  `document.hidden === true` (same issue session 02 hit), which stops `requestAnimationFrame`
+  almost entirely — a `requestAnimationFrame`-driven turntable loop for the 3D asset previews
+  (cars/obstacles) never painted a single frame under that condition, leaving every 3D canvas
+  blank/transparent even though generation itself worked. Fixed two ways in
+  `src/debug/assetsGallery.js`: each turntable does one synchronous `renderer.render()` right after
+  setup (so the *first* frame never depends on rAF), and the spin animation runs on `setInterval`
+  instead of `requestAnimationFrame` (intervals aren't throttled to zero when hidden the way rAF
+  is). Verified by reading back actual pixel data (`canvas.toDataURL()` → draw into a fresh 2D
+  canvas → `getImageData`) rather than trusting DOM presence or a screenshot, since screenshots
+  aren't available in a backgrounded preview tab either. Worth reusing this pattern for any future
+  dev-tool page with animated `<canvas>` previews.
+- Every asset module exports a `disposeXArt()` that releases its own cached geometries/materials/
+  textures. `obstacleArt.js`'s crashed-car dispose only tears down its own materials, not the
+  shared body/cabin/wheel geometries it borrows from `carArt.js` — those are `carArt.js`'s to own
+  and dispose.
